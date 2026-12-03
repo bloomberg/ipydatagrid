@@ -210,41 +210,35 @@ export class HeaderRenderer extends TextRenderer {
         }
       }
       gc.fillText(textInCurrentLine!, textX, curY);
-      // Terminating the call here as we don't want
-      // to apply text eliding when wrapping is active.
-      return;
-    }
-
-    // Elide text that is too long
-    const elide = '\u2026';
-
-    // Compute elided text
-    if (elideDirection === 'right') {
-      while (textWidth > boxWidth && text.length > 1) {
-        if (text.length > 4 && textWidth >= 2 * boxWidth) {
-          // If text width is substantially bigger, take half the string
-          text = text.substring(0, text.length / 2 + 1) + elide;
-        } else {
-          // Otherwise incrementally remove the last character
-          text = text.substring(0, text.length - 2) + elide;
-        }
-        textWidth = gc.measureText(text).width;
-      }
     } else {
-      while (textWidth > boxWidth && text.length > 1) {
-        if (text.length > 4 && textWidth >= 2 * boxWidth) {
-          // If text width is substantially bigger, take half the string
-          text = elide + text.substring(text.length / 2);
-        } else {
-          // Otherwise incrementally remove the last character
-          text = elide + text.substring(2);
-        }
-        textWidth = gc.measureText(text).width;
-      }
-    }
+      // Elide text that is too long.
+      const elide = '\u2026';
 
-    // Draw the text for the cell.
-    gc.fillText(text, textX, textY);
+      if (elideDirection === 'right') {
+        while (textWidth > boxWidth && text.length > 1) {
+          if (text.length > 4 && textWidth >= 2 * boxWidth) {
+            // If text width is substantially bigger, take half the string
+            text = text.substring(0, text.length / 2 + 1) + elide;
+          } else {
+            // Otherwise incrementally remove the last character
+            text = text.substring(0, text.length - 2) + elide;
+          }
+          textWidth = gc.measureText(text).width;
+        }
+      } else {
+        while (textWidth > boxWidth && text.length > 1) {
+          if (text.length > 4 && textWidth >= 2 * boxWidth) {
+            // If text width is substantially bigger, take half the string
+            text = elide + text.substring(text.length / 2);
+          } else {
+            // Otherwise incrementally remove the last character
+            text = elide + text.substring(2);
+          }
+          textWidth = gc.measureText(text).width;
+        }
+      }
+      gc.fillText(text, textX, textY);
+    }
 
     // Check if not bottom row of 'column-header' CellRegion
     if (
